@@ -2,14 +2,45 @@
 
 import Image from "next/image";
 import { signIn } from "next-auth/react";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 
 const SignInForm = () => {
   const searchParams = useSearchParams();
+  const router = useRouter();
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const error = searchParams.get("error");
+
+  const handleCredentialsSignIn = async () => {
+    setIsSubmitting(true);
+    setSubmitError(null);
+    const result = await signIn("credentials", {
+      identifier,
+      password,
+      redirect: false,
+      callbackUrl: "/",
+    });
+    setIsSubmitting(false);
+
+    if (result?.ok) {
+      router.push(result.url ?? "/");
+      return;
+    }
+
+    if (result?.error) {
+      setSubmitError(
+        result.error === "CredentialsSignin"
+          ? "Invalid username or password."
+          : "Sign-in failed. Please try again."
+      );
+      return;
+    }
+
+    setSubmitError("Sign-in failed. Please try again.");
+  };
 
   return (
     <div className="h-screen flex items-center justify-center bg-lamaSkyLight">
@@ -26,6 +57,9 @@ const SignInForm = () => {
               : "Sign-in failed. Please try again."}
           </p>
         )}
+        {submitError && !error && (
+          <p className="text-xs text-red-500">{submitError}</p>
+        )}
         <div className="flex flex-col gap-2">
           <input
             className="p-2 rounded-md ring-1 ring-gray-300 text-sm"
@@ -41,16 +75,11 @@ const SignInForm = () => {
             onChange={(e) => setPassword(e.target.value)}
           />
           <button
-            className="bg-gray-900 text-white rounded-md text-sm p-[10px]"
-            onClick={() =>
-              signIn("credentials", {
-                identifier,
-                password,
-                callbackUrl: "/",
-              })
-            }
+            className="bg-gray-900 text-white rounded-md text-sm p-[10px] disabled:opacity-60"
+            disabled={isSubmitting}
+            onClick={handleCredentialsSignIn}
           >
-            Sign in with credentials
+            {isSubmitting ? "Signing in..." : "Sign in with credentials"}
           </button>
         </div>
         <div className="text-xs text-gray-400 text-center">or</div>
