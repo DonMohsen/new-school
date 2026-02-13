@@ -1,4 +1,4 @@
-export async function apiFetch<T>(
+export async function apiFetch<T = any>(
   url: string,
   options: RequestInit = {}
 ): Promise<T> {
