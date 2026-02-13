@@ -3,9 +3,9 @@
 import Image from "next/image";
 import { signIn } from "next-auth/react";
 import { useSearchParams } from "next/navigation";
-import { useState } from "react";
+import { Suspense, useState } from "react";
 
-const SignInPage = () => {
+const SignInForm = () => {
   const searchParams = useSearchParams();
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
@@ -62,6 +62,14 @@ const SignInPage = () => {
         </button>
       </div>
     </div>
+  );
+};
+
+const SignInPage = () => {
+  return (
+    <Suspense fallback={<div className="h-screen bg-lamaSkyLight" />}>
+      <SignInForm />
+    </Suspense>
   );
 };
 
